@@ -1,0 +1,13 @@
+.git
+**/node_modules
+**/dist
+**/lib
+docs
+.vscode
+.claude
+.cursor
+audit/**
+!audit/server.cjs
+!audit/deps/
+!audit/deps/package.json
+!audit/deps/bun.lock

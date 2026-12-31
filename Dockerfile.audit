@@ -1,0 +1,13 @@
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
+RUN npm install --global bun@1.4.4
+WORKDIR /src
+COPY . .
+RUN bun install --frozen-lockfile --filter @vendure/core --filter @vendure/common
+RUN mkdir -p /tmp/types && cd /tmp/types && npm install --ignore-scripts @types/pg@8.23.1 && cp -a node_modules/@types/pg /src/node_modules/@types/
+RUN bun run --cwd packages/common build && bun run --cwd packages/core build
+RUN bun install --frozen-lockfile --filter @vendure/testing && bun run --cwd packages/testing build
+COPY audit/deps/ /src/audit-deps/
+RUN bun install --cwd /src/audit-deps --frozen-lockfile --ignore-scripts
+RUN node -e 'const fs=require("fs"),p=require("path"); for(const name of ["@vendure/core","@vendure/common","graphql",...fs.readdirSync("/src/node_modules/@nestjs").map(x=>"@nestjs/"+x)]) { const dst="/src/audit-deps/node_modules/"+name, src="/src/node_modules/"+name; if(fs.existsSync(src)){fs.rmSync(dst,{recursive:true,force:true});fs.mkdirSync(p.dirname(dst),{recursive:true});fs.symlinkSync(src,dst);} }'
+COPY audit/server.cjs /src/audit/server.cjs
+CMD ["node", "/src/audit/server.cjs"]

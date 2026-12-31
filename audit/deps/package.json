@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "dependencies": {
+    "@vendure-community/stripe-plugin": "2.0.0",
+    "stripe": "23.0.0"
+  }
+}
